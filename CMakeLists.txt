@@ -10,6 +10,7 @@ add_executable(srsverify
     src/main.cpp
     src/geotiff_reader.cpp
     src/srs_verifier.cpp
+    src/wkt_fixer.cpp
     src/report.cpp
 )
 

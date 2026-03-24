@@ -6,11 +6,13 @@
 
 #include "geotiff_reader.h"
 #include "srs_verifier.h"
+#include "wkt_fixer.h"
 #include "report.h"
 #include "srsverify_errors.h"
 
 static void printUsage(const char* progName) {
-    std::cerr << "Usage: " << progName << " <geotiff_path> [--expected-epsg <code>]\n";
+    std::cerr << "Usage: " << progName
+              << " <geotiff_path> [--expected-epsg <code>] [--fix [--output <path>]]\n";
 }
 
 int main(int argc, char* argv[]) {
@@ -21,10 +23,16 @@ int main(int argc, char* argv[]) {
 
     std::string filePath = argv[1];
     std::optional<int> expectedEpsg;
+    bool fixMode = false;
+    std::optional<std::string> outputPath;
 
     for (int i = 2; i < argc; ++i) {
         if (std::strcmp(argv[i], "--expected-epsg") == 0 && i + 1 < argc) {
             expectedEpsg = std::stoi(argv[++i]);
+        } else if (std::strcmp(argv[i], "--fix") == 0) {
+            fixMode = true;
+        } else if (std::strcmp(argv[i], "--output") == 0 && i + 1 < argc) {
+            outputPath = argv[++i];
         } else {
             std::cerr << "Unknown option: " << argv[i] << "\n";
             printUsage(argv[0]);
@@ -40,7 +48,33 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
-    SrsVerifyResult result = verifySrs(info.wkt, expectedEpsg);
+    std::string wktToVerify = info.wkt;
+
+    if (fixMode) {
+        WktFixResult fixResult = fixWkt(info.wkt);
+        printFixReport(fixResult);
+
+        if (fixResult.fixSucceeded) {
+            wktToVerify = fixResult.correctedWkt;
+
+            if (outputPath.has_value()) {
+                bool written = writeFixedWkt(info.filePath, fixResult.correctedWkt,
+                                             outputPath.value());
+                if (written) {
+                    std::cout << "Fixed WKT written to: " << outputPath.value() << "\n\n";
+                } else {
+                    std::cerr << "Error: Failed to write fixed WKT to: "
+                              << outputPath.value() << "\n";
+                }
+            } else {
+                std::cout << "(Dry run: use --output <path> to write the fix)\n\n";
+            }
+        } else {
+            std::cerr << "Warning: Fix did not succeed; verifying original WKT.\n\n";
+        }
+    }
+
+    SrsVerifyResult result = verifySrs(wktToVerify, expectedEpsg);
     printReport(info, result, expectedEpsg);
 
     // Determine exit code

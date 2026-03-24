@@ -34,5 +34,29 @@ int main() {
     // Plain TIFF, no SRS
     createTestTiff("test_data/no_srs.tif", nullptr);
 
+    // Broken Equirectangular WKT (the problematic WKT from drone/imagery software)
+    const char* brokenEquirectangularWkt =
+        "PROJCS[\"unnamed\","
+        "GEOGCS[\"WGS 84\","
+        "DATUM[\"WGS_1984\","
+        "SPHEROID[\"WGS 84\",6378137,298.257223563,"
+        "AUTHORITY[\"EPSG\",\"7030\"]],"
+        "AUTHORITY[\"EPSG\",\"6326\"]],"
+        "PRIMEM[\"Greenwich\",0,"
+        "AUTHORITY[\"EPSG\",\"8901\"]],"
+        "UNIT[\"degree\",0.0174532925199433,"
+        "AUTHORITY[\"EPSG\",\"9122\"]],"
+        "AUTHORITY[\"EPSG\",\"4326\"]],"
+        "PROJECTION[\"Equirectangular\"],"
+        "PARAMETER[\"latitude_of_origin\",33.0553853591066],"
+        "PARAMETER[\"central_meridian\",-117.035967623081],"
+        "PARAMETER[\"false_easting\",0],"
+        "PARAMETER[\"false_northing\",0],"
+        "UNIT[\"metre\",1,"
+        "AUTHORITY[\"EPSG\",\"9001\"]],"
+        "AXIS[\"Easting\",EAST],"
+        "AXIS[\"Northing\",NORTH]]";
+    createTestTiff("test_data/broken_equirectangular.tif", brokenEquirectangularWkt);
+
     return 0;
 }

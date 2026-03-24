@@ -37,3 +37,26 @@ void printReport(const GeoTiffInfo& info, const SrsVerifyResult& result,
         std::cout << "\nWKT:\n" << result.prettyWkt << "\n";
     }
 }
+
+void printFixReport(const WktFixResult& fixResult) {
+    std::cout << "WKT Fix Report:\n";
+    std::cout << "  Issues found: " << fixResult.issuesFound.size() << "\n";
+
+    for (const auto& issue : fixResult.issuesFound) {
+        std::cout << "  - " << issue.description << "\n";
+        if (!issue.originalValue.empty()) {
+            std::cout << "    Original:  " << issue.originalValue << "\n";
+        }
+        if (!issue.correctedValue.empty()) {
+            std::cout << "    Corrected: " << issue.correctedValue << "\n";
+        }
+    }
+
+    std::cout << "  Fix result: " << (fixResult.fixSucceeded ? "SUCCEEDED" : "FAILED") << "\n";
+
+    if (!fixResult.errorMessage.empty()) {
+        std::cout << "  Error: " << fixResult.errorMessage << "\n";
+    }
+
+    std::cout << "\n";
+}
