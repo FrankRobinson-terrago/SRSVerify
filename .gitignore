@@ -1,0 +1,18 @@
+# Build output
+build/
+*.exe
+*.obj
+*.pdb
+*.ilk
+
+# Test data (generated)
+test_data/*.tif
+
+# IDE
+.vs/
+.vscode/
+*.user
+CMakeSettings.json
+
+# Claude
+.claude/
