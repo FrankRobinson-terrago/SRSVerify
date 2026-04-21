@@ -12,6 +12,7 @@ add_executable(srsverify
     src/srs_verifier.cpp
     src/wkt_fixer.cpp
     src/report.cpp
+    src/gdal_version_info.cpp
 )
 
 target_include_directories(srsverify PRIVATE ${CMAKE_SOURCE_DIR}/include)

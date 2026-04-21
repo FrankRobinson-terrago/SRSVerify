@@ -9,6 +9,7 @@
 #include "wkt_fixer.h"
 #include "report.h"
 #include "srsverify_errors.h"
+#include "gdal_version_info.h"
 
 static void printUsage(const char* progName) {
     std::cerr << "Usage: " << progName
@@ -16,6 +17,16 @@ static void printUsage(const char* progName) {
 }
 
 int main(int argc, char* argv[]) {
+    if (argc >= 2 && std::strcmp(argv[1], "--gdal-version") == 0) {
+        GdalVersionInfo ver = getGdalVersionInfo();
+        std::cout << "GDAL compile-time version: " << ver.compileVersion << "\n"
+                  << "GDAL runtime version:      " << ver.runtimeVersion << "\n";
+        if (!ver.versionsMatch) {
+            std::cout << "WARNING: compile-time and runtime versions differ!\n";
+        }
+        return 0;
+    }
+
     if (argc < 2) {
         printUsage(argv[0]);
         return 2;
